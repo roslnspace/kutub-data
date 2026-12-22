@@ -151,18 +151,24 @@ def build_country(raw, timezone_at, today):
     return kept, removed, rejected
 
 
-def write_region(folder, country, places, osm_date):
+def publish_file(folder, label, places):
     """Each version gets its own file name, so a phone never mixes an old list with a new file."""
     lines = "".join(json.dumps(p, ensure_ascii=False, separators=(",", ":")) + "\n" for p in places)
     data = gzip.compress(lines.encode(), 9, mtime=0)  # mtime=0: same places, same file.
-    folder.mkdir(parents=True, exist_ok=True)
     digest = hashlib.sha256(data).hexdigest()
-    name = f"{country}-{digest[:12]}.jsonl.gz"
+    name = f"{label}-{digest[:12]}.jsonl.gz"
+    folder.mkdir(parents=True, exist_ok=True)
     (folder / name).write_bytes(data)
+    return {"file": name, "sha256": digest, "bytes": len(data)}
+
+
+def read_region(folder, region):
+    return [json.loads(line) for line in gzip.decompress((folder / region["file"]).read_bytes()).decode().splitlines()]
+
+
+def write_region(folder, country, places, osm_date):
     return {
-        "file": name,
-        "sha256": digest,
-        "bytes": len(data),
+        **publish_file(folder, country, places),
         "libraries": sum(p["type"] == "library" for p in places),
         "bookstores": sum(p["type"] == "bookstore" for p in places),
         "bounds": [min(p["lat"] for p in places), min(p["lon"] for p in places),
@@ -171,22 +177,26 @@ def write_region(folder, country, places, osm_date):
     }
 
 
-def update_manifest(folder, regions, today):
+def update_manifest(folder, regions, today, community=None):
     path = folder / "manifest.json"
     manifest = json.loads(path.read_text()) if path.exists() else {"regions": {}}
-    for country, region in regions.items():
+    changed = dict(regions)
+    if community:
+        changed["community"] = community
+    for label, region in changed.items():
+        previous = manifest.get("community") if label == "community" else manifest["regions"].get(label)
         # The version before this one stays for phones that still have yesterday's list.
-        keep = {region["file"], manifest["regions"].get(country, {}).get("file")}
-        for old in folder.glob(f"{country}[-.]*jsonl.gz"):
+        keep = {region["file"], (previous or {}).get("file")}
+        for old in folder.glob(f"{label}[-.]*jsonl.gz"):
             if old.name not in keep:
                 old.unlink()
-    manifest["regions"].update(regions)
     manifest = {
         "format": FORMAT,
         "version": today.isoformat(),
         "licence": "ODbL 1.0, https://opendatacommons.org/licenses/odbl/1-0/",
         "attribution": "© OpenStreetMap contributors",
-        "regions": dict(sorted(manifest["regions"].items())),
+        "community": community or manifest.get("community"),
+        "regions": dict(sorted({**manifest["regions"], **regions}.items())),
     }
     path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n")
 
