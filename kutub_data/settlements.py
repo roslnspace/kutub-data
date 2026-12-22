@@ -21,6 +21,7 @@ KEEP = {
 }
 LEAVE_OUT = {
     "node/5842437887",  # Israel Antiquities Authority Library.
+    "node/1366448832",  # Jerusalem Central Library, run by the Israeli city council as far as we know.
     "way/704989732",  # No name, in Bruchin. A Palestinian ruin is slightly nearer.
 }
 
