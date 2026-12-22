@@ -82,9 +82,14 @@ def classify(tags):
     return "bookstore", subtypes
 
 
+STAFF_ONLY = re.compile(r"\b(kakitangan sahaja|staff only)\b", re.I)
+
+
 def rejection(tags):
     """Why a place must not be listed, or None if it is fine."""
     if tags.get("access") in {"private", "no"}:
+        return "not open to visitors"
+    if any(STAFF_ONLY.search(v) for k, v in tags.items() if k == "name" or k.startswith("name:")):
         return "not open to visitors"
     if any(tags.get(k) == "yes" for k in ("disused", "abandoned", "demolished", "closed")):
         return "closed"

@@ -47,6 +47,8 @@ def test_classify(tags, expected):
 def test_closed_and_private_places_are_left_out():
     assert rejection({"access": "private"}) and rejection({"disused": "yes"}) and rejection({"opening_hours": "off"})
     assert rejection({"access": "customers"}) is None
+    assert rejection({"amenity": "library", "name": "Pusat Sumber (Untuk Kakitangan Sahaja)"})
+    assert rejection({"amenity": "library", "name": "Perpustakaan Kakitangan"}) is None
 
 
 def test_missing_details_are_left_out_and_mapper_names_are_never_kept():
