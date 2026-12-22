@@ -10,6 +10,7 @@ from collections import Counter
 from pathlib import Path
 
 from .build import build_country, update_manifest, write_region
+from .settlements import COUNTRIES, Settlements
 
 # The owner of Kutub has chosen not to list places here.
 NOT_LISTED = {"IL"}
@@ -20,17 +21,20 @@ SMALL = 20
 
 
 def by_country(elements, country_at):
-    groups, nowhere, not_listed = {}, 0, 0
+    settlements = Settlements()
+    groups, nowhere, not_listed, israeli_run = {}, 0, 0, 0
     for element in elements:
         where = element if "lat" in element else element["center"]
         code = country_at(where["lat"], where["lon"])
         if code in NOT_LISTED:
             not_listed += 1
+        elif code in COUNTRIES and settlements.leave_out(element, where["lat"], where["lon"]):
+            israeli_run += 1
         elif code:
             groups.setdefault(code, []).append(element)
         else:
             nowhere += 1
-    return groups, nowhere, not_listed
+    return groups, nowhere, not_listed, israeli_run
 
 
 def suspicious(new, old):
@@ -44,7 +48,7 @@ def share(part, whole):
 
 
 def build_world(raw, country_at, timezone_at, today, out, report, accept=False):
-    groups, nowhere, not_listed = by_country(raw["elements"], country_at)
+    groups, nowhere, not_listed, israeli_run = by_country(raw["elements"], country_at)
     manifest = out / "manifest.json"
     current = json.loads(manifest.read_text())["regions"] if manifest.exists() else {}
     regions, rows, problems, rejected = {}, [], [], Counter()
@@ -72,7 +76,8 @@ def build_world(raw, country_at, timezone_at, today, out, report, accept=False):
     lines += [f"- **{p}**" for p in problems]
     lines += [f"- Left out, {reason}: {n}" for reason, n in rejected.most_common()]
     lines += [f"- Left out, not in any country: {nowhere}",
-              f"- Not listed by choice ({', '.join(sorted(NOT_LISTED))}): {not_listed}", "",
+              f"- Not listed by choice ({', '.join(sorted(NOT_LISTED))}): {not_listed}",
+              f"- Not listed by choice (Israeli-run or in a settlement, in Palestine and the Golan Heights): {israeli_run}", "",
               "| Country | Libraries | Bookstores | Name | Address | Hours | Phone | kB |", "|---|---|---|---|---|---|---|---|"]
     lines += [row for _, row in sorted(rows, key=lambda r: -r[0])]
     report.parent.mkdir(parents=True, exist_ok=True)

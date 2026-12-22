@@ -7,7 +7,7 @@ import osmium
 import pytest
 import shapely
 
-from kutub_data import borders, build, planet, world
+from kutub_data import borders, build, planet, settlements, world
 
 TODAY = datetime.date(2026, 12, 22)
 ZONE = lambda lng, lat: "UTC"
@@ -53,7 +53,7 @@ def test_country_files_and_a_sudden_loss_keeps_the_old_file(tmp_path):
 
 def test_countries_that_are_not_listed():
     elements = [point(1, 1, 1), point(2, 2, 1)]
-    groups, _, not_listed = world.by_country(elements, lambda lat, lon: "IL" if lat == 1 else "PS")
+    groups, _, not_listed, _ = world.by_country(elements, lambda lat, lon: "IL" if lat == 1 else "PS")
     assert list(groups) == ["PS"] and not_listed == 1
 
 
@@ -120,3 +120,13 @@ def test_east_jerusalem_and_golan():
     assert countries.at(31.7857, 35.2123) == "IL"  # West Jerusalem
     assert countries.at(33.2482, 35.6456) == "IL"  # Close to the Golan, but outside
     assert countries.at(33.51, 36.29) == "SY" and countries.at(31.9, 35.2) == "PS"
+
+
+def test_israeli_run_places_are_left_out():
+    towns = settlements.Settlements("32.0\t35.0\tsettlement\tA\n32.1\t35.0\ttown\tB")
+
+    def left_out(lat, tags, number=1):
+        return towns.leave_out({"type": "node", "id": number, "tags": tags}, lat, 35.0)
+    assert left_out(32.0, {}) and left_out(32.1, {"name": "\u05e1\u05e4\u05e8"})
+    assert not left_out(32.1, {}) and not left_out(32.0, {"name": "\u0645\u0643\u062a\u0628\u0629"})
+    assert not left_out(32.1, {"addr:street": "\u05e6"}, 1366454077) and left_out(32.1, {}, 5842437887)
