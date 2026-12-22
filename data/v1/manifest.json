@@ -5,7 +5,7 @@
   "attribution": "© OpenStreetMap contributors",
   "regions": {
     "MY": {
-      "file": "MY.jsonl.gz",
+      "file": "MY-10b753f927d3.jsonl.gz",
       "sha256": "10b753f927d30d80ff1f790545114ed2a73e13722d26c4661de6c2a02c4be781",
       "bytes": 28409,
       "libraries": 359,
@@ -16,7 +16,7 @@
         6.879505,
         118.611134
       ],
-      "osmDate": "2026-12-22T06:03:22Z"
+      "osmDate": "2026-12-22T06:22:54Z"
     }
   }
 }
