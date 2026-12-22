@@ -111,3 +111,12 @@ def test_download_is_tried_again_when_it_stops_early(monkeypatch):
     monkeypatch.setattr(planet.urllib.request, "urlopen", answer)
     monkeypatch.setattr(planet.time, "sleep", waits.append)
     assert planet.read("http://x", 0, 4) == b"abcd" and waits == [5, 10]
+
+
+def test_east_jerusalem_and_golan():
+    countries = borders.Countries()
+    assert countries.at(31.7855, 35.2305) == "PS"  # Salah al-Din Street
+    assert countries.at(33.267, 35.77) == "SY"  # Majdal Shams
+    assert countries.at(31.7857, 35.2123) == "IL"  # West Jerusalem
+    assert countries.at(33.2482, 35.6456) == "IL"  # Close to the Golan, but outside
+    assert countries.at(33.51, 36.29) == "SY" and countries.at(31.9, 35.2) == "PS"

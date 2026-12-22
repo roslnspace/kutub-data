@@ -3,7 +3,8 @@
 Place data for Kutub, an app for finding libraries and bookstores.
 
 Libraries and bookstores of the world, one small file for each country. `reports/world.md` shows what is in them.
-**Israel is not listed**, by choice of the owner of Kutub.
+**Israel is not listed**, by choice of the owner of Kutub. East Jerusalem is listed under Palestine and the Golan
+Heights under Syria, as the United Nations sees them. Their outlines (`kutub_data/occupied.json`) are from Natural Earth.
 
 ## Monthly update
 The **Update the world** action runs by itself on the 5th of every month. To run it now: **Actions**,

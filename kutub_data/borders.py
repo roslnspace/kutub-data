@@ -8,6 +8,8 @@ import numpy as np
 import shapely
 
 FILE = Path(__file__).with_name("borders.json.gz")
+# Outlines from Natural Earth (public domain). The Golan stops 300 m before Israel, because its edge is rough.
+OCCUPIED = Path(__file__).with_name("occupied.json")
 SIMPLER = 0.001  # Degrees, about 100 metres.
 LARGEST_GAP = 2  # Degrees.
 NEAR = 0.3  # A place slightly outside every border, for example on a pier, belongs to the nearest country.
@@ -61,7 +63,9 @@ def write_borders(relations, lines, points, file=FILE):
 
 
 class Countries:
-    def __init__(self, shapes=None):
+    def __init__(self, shapes=None, occupied=None):
+        occupied = occupied or json.loads(OCCUPIED.read_text())
+        self.occupied = [(o["instead_of"], o["country"], shapely.from_wkt(o["shape"])) for o in occupied]
         shapes = shapes or json.loads(gzip.decompress(FILE.read_bytes()))
         self.codes = [s["country"] for s in shapes]
         self.shapes = [shapely.from_wkt(s["shape"]) for s in shapes]
@@ -70,6 +74,14 @@ class Countries:
         self.tree = shapely.STRtree(self.shapes)
 
     def at(self, lat, lon):
+        """The country of a point. East Jerusalem is Palestine and the Golan Heights is Syria, as the UN sees them."""
+        code = self.on_the_map(lat, lon)
+        for instead_of, country, shape in self.occupied:
+            if code == instead_of and shapely.contains_xy(shape, lon, lat):
+                return country
+        return code
+
+    def on_the_map(self, lat, lon):
         """The smallest country around the point, so Réunion is itself and not France. None far out at sea."""
         point = shapely.Point(lon, lat)
         inside = self.tree.query(point, predicate="intersects")

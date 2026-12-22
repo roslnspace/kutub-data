@@ -1,12 +1,12 @@
-# The world: 221385 places in 240 countries and territories
+# The world: 221400 places in 240 countries and territories
 
-162621 libraries and 58764 bookstores. © OpenStreetMap contributors, ODbL. World file of 2026-12-14.
+162632 libraries and 58768 bookstores. © OpenStreetMap contributors, ODbL. World file of 2026-12-14.
 
 - Left out, duplicate: 2257
 - Left out, not open to visitors: 511
 - Left out, closed: 114
 - Left out, not in any country: 0
-- Not listed by choice (IL): 483
+- Not listed by choice (IL): 468
 
 | Country | Libraries | Bookstores | Name | Address | Hours | Phone | kB |
 |---|---|---|---|---|---|---|---|
@@ -94,10 +94,10 @@
 | PY | 121 | 68 | 94% | 18% | 44% | 6% | 7 |
 | LY | 144 | 44 | 89% | 21% | 9% | 6% | 8 |
 | TG | 56 | 132 | 90% | 5% | 6% | 3% | 5 |
-| SY | 146 | 38 | 95% | 11% | 8% | 7% | 6 |
+| SY | 149 | 38 | 95% | 11% | 7% | 7% | 7 |
 | CM | 62 | 119 | 67% | 4% | 3% | 19% | 5 |
+| PS | 119 | 53 | 88% | 26% | 17% | 16% | 8 |
 | EG | 82 | 83 | 75% | 27% | 11% | 10% | 8 |
-| PS | 111 | 49 | 87% | 26% | 17% | 16% | 7 |
 | KE | 95 | 58 | 91% | 22% | 10% | 2% | 6 |
 | HK | 91 | 61 | 97% | 38% | 28% | 16% | 10 |
 | AE | 42 | 99 | 87% | 42% | 7% | 8% | 6 |
