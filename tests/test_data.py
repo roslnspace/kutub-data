@@ -26,6 +26,10 @@ def built(*elements):
 @pytest.mark.parametrize("tags,expected", [
     ({"amenity": "library"}, ("library", set())),
     ({"amenity": "library", "library": "public"}, ("library", {"public"})),
+    ({"amenity": "library", "name": "Perpustakaan Awam Pendang"}, ("library", {"public"})),
+    ({"amenity": "library", "name": "X", "name:en": "Fraser's Hill Community Library"}, ("library", {"community"})),
+    ({"amenity": "library", "name": "National Library", "library": "public"}, ("library", {"public"})),
+    ({"amenity": "library", "name": "Village Hidden Stall"}, ("library", set())),
     ({"amenity": "public_bookcase"}, ("library", {"book_sharing_box"})),
     ({"amenity": "mobile_library"}, ("library", {"mobile"})),
     ({"shop": "books"}, ("bookstore", set())),
@@ -59,6 +63,11 @@ def test_details():
     assert place["id"] == "osm/w1" and place["name"] == "Kedai Buku" and place["names"] == {"en": "Bookshop"}
     assert place["address"] == "5 Jalan A, 50000 Kuala Lumpur"
     assert place["website"] == "https://example.com" and place["wifi"] == "yes" and place["confirmed"] == "2026-01-02"
+
+
+def test_operator_is_kept_for_libraries_only():
+    (shop, library), _, _ = built(node(1, shop="books", operator="A Person"), node(2, amenity="library", operator="City"))
+    assert "operator" not in shop and library["operator"] == "City"
 
 
 def test_partial_check_date_is_not_a_confirmation():

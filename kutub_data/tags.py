@@ -1,7 +1,9 @@
 """Which OpenStreetMap tags count as a place, and what they tell us about it.
 
-Rule: a subtype or label is set only when a tag says so. Nothing is guessed from a name.
+Rule: a subtype is set only when a tag says so, or when a library's own name states it in exact words
+(see LIBRARY_NAMES). "Hidden", "small" and "stall" are never taken from a name.
 """
+import re
 
 # Overpass filters. A shop can sell several things, e.g. shop=books;stationery.
 COLLECT = [
@@ -36,6 +38,15 @@ LIBRARY_SUBTYPES = {
     "independent": "independent", "private": "private",
 }
 
+# Used only when no tag gives the subtype.
+LIBRARY_NAMES = [(re.compile(rf"\b({words})\b", re.I), subtype) for words, subtype in [
+    ("perpustakaan awam|public library", "public"),
+    ("perpustakaan negara|national library", "national"),
+    ("perpustakaan universiti|university library", "university"),
+    ("perpustakaan komuniti|community library", "community"),
+    ("perpustakaan desa|village library", "village"),
+]]
+
 
 def _values(tags, key):
     return {v.strip().lower() for v in tags.get(key, "").split(";") if v.strip()}
@@ -50,7 +61,9 @@ def classify(tags):
         return "library", {"mobile"}
     if amenity == "library":
         found = _values(tags, "library") | _values(tags, "library:type")
-        return "library", {LIBRARY_SUBTYPES[v] for v in found if v in LIBRARY_SUBTYPES}
+        subtypes = {LIBRARY_SUBTYPES[v] for v in found if v in LIBRARY_SUBTYPES}
+        names = [tags[k] for k in ("name", "name:en", "name:ms") if k in tags]
+        return "library", subtypes or {s for words, s in LIBRARY_NAMES if any(words.search(n) for n in names)}
 
     second_hand, books = _values(tags, "second_hand"), _values(tags, "books")
     if not (shop & {"books", "comics"} or ("second_hand" in shop and "books" in second_hand)):

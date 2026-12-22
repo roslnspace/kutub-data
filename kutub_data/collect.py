@@ -17,7 +17,7 @@ from pathlib import Path
 from .tags import CHECK, COLLECT
 
 ENDPOINT = os.environ.get("OVERPASS_URL", "https://overpass-api.de/api/interpreter")
-USER_AGENT = os.environ.get("COLLECTOR_USER_AGENT", "library-bookstore-data-collector/1.0")
+USER_AGENT = os.environ.get("COLLECTOR_USER_AGENT", "kutub-data/1.0 (+https://github.com/roslnspace/kutub-data)")
 PAUSE_SECONDS = 15
 RETRY_CODES = {406, 429, 500, 502, 503, 504}
 MAX_TRIES = 6

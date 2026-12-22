@@ -86,7 +86,8 @@ def to_place(element, timezone_at, today):
         "website": website(tags),
         "wheelchair": tags.get("wheelchair") if tags.get("wheelchair") in {"yes", "limited", "no"} else None,
         "wifi": {"wlan": "yes", "no": "no"}.get(tags.get("internet_access")),
-        "operator": text(tags, "operator"),
+        # A bookstore's operator is often a private person, so it is kept for libraries only.
+        "operator": text(tags, "operator") if kind[0] == "library" else None,
         "timezone": timezone_at(lng=lon, lat=lat),
         "updated": element.get("timestamp", "")[:10] or None,
         "confirmed": confirmed(tags, today),
