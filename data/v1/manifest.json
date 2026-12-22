@@ -1,0 +1,22 @@
+{
+  "format": 1,
+  "version": "2026-12-22",
+  "licence": "ODbL 1.0, https://opendatacommons.org/licenses/odbl/1-0/",
+  "attribution": "© OpenStreetMap contributors",
+  "regions": {
+    "MY": {
+      "file": "MY.jsonl.gz",
+      "sha256": "95ad69e056c3616fe18ede0cd42ef2322140b1e84abd5d43302dd5eb35ea36a8",
+      "bytes": 28552,
+      "libraries": 360,
+      "bookstores": 266,
+      "bounds": [
+        1.140934,
+        99.852717,
+        6.879505,
+        118.611134
+      ],
+      "osmDate": "2026-12-22T05:09:17Z"
+    }
+  }
+}
