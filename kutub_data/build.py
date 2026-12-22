@@ -1,8 +1,4 @@
-"""Cleans the downloads, removes duplicates and writes the files the app will read.
-
-    python -m kutub_data.build MY
-"""
-import argparse
+"""Cleans the places of one country, removes duplicates and writes the file the app reads. Used by world.py."""
 import datetime
 import gzip
 import hashlib
@@ -11,7 +7,6 @@ import math
 import re
 import unicodedata
 from collections import Counter
-from pathlib import Path
 
 from .tags import classify, rejection
 
@@ -166,13 +161,23 @@ def read_region(folder, region):
     return [json.loads(line) for line in gzip.decompress((folder / region["file"]).read_bytes()).decode().splitlines()]
 
 
+def box(places):
+    """[south, west, north, east]. West is larger than east when the country crosses the 180° line, as Fiji does."""
+    lons = sorted({p["lon"] for p in places})
+    gaps = [(b - a, a, b) for a, b in zip(lons, lons[1:])]
+    west, east = lons[0], lons[-1]
+    if gaps and max(gaps)[0] > 360 - (east - west):
+        _, east, west = max(gaps)
+    lats = [p["lat"] for p in places]
+    return [min(lats), west, max(lats), east]
+
+
 def write_region(folder, country, places, osm_date):
     return {
         **publish_file(folder, country, places),
         "libraries": sum(p["type"] == "library" for p in places),
         "bookstores": sum(p["type"] == "bookstore" for p in places),
-        "bounds": [min(p["lat"] for p in places), min(p["lon"] for p in places),
-                   max(p["lat"] for p in places), max(p["lon"] for p in places)],
+        "bounds": box(places),
         "osmDate": osm_date,
     }
 
@@ -198,25 +203,4 @@ def update_manifest(folder, regions, today, community=None):
         "community": community or manifest.get("community"),
         "regions": dict(sorted({**manifest["regions"], **regions}.items())),
     }
-    path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n")
-
-
-if __name__ == "__main__":
-    from timezonefinder import TimezoneFinder
-
-    from .report import write_report
-
-    parser = argparse.ArgumentParser()
-    parser.add_argument("countries", nargs="+", type=str.upper, metavar="COUNTRY")
-    parser.add_argument("--work", type=Path, default=Path("work"))
-    parser.add_argument("--out", type=Path, default=Path("data/v1"))
-    parser.add_argument("--reports", type=Path, default=Path("reports"))
-    options = parser.parse_args()
-    now, regions, timezone_at = datetime.date.today(), {}, TimezoneFinder().timezone_at
-    for code in options.countries:
-        raw = json.loads((options.work / f"{code}.json").read_text())
-        kept, removed, rejected = build_country(raw, timezone_at, now)
-        regions[code] = write_region(options.out, code, kept, raw["osm3s"]["timestamp_osm_base"])
-        check = json.loads((options.work / f"{code}.check.json").read_text())
-        write_report(options.reports, code, raw, check, kept, removed, rejected)
-    update_manifest(options.out, regions, now)
+    path.write_text(json.dumps(manifest, ensure_ascii=False, separators=(",", ":")) + "\n")

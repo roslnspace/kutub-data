@@ -1,13 +1,11 @@
 import datetime
 import gzip
-import io
 import json
-import urllib.error
 
 import pytest
 
-from kutub_data import build, cities, collect, report
-from kutub_data.tags import CHECK, classify, rejection
+from kutub_data import build, cities
+from kutub_data.tags import classify, rejection
 
 TODAY = datetime.date(2026, 12, 22)
 ZONE = lambda lng, lat: "Asia/Kuala_Lumpur"
@@ -30,6 +28,7 @@ def built(*elements):
     ({"amenity": "library", "name": "X", "name:en": "Fraser's Hill Community Library"}, ("library", {"community"})),
     ({"amenity": "library", "name": "National Library", "library": "public"}, ("library", {"public"})),
     ({"amenity": "library", "name": "Village Hidden Stall"}, ("library", set())),
+    ({"amenity": "library", "name": "Biblioteca Pública de Olinda"}, ("library", {"public"})),
     ({"amenity": "public_bookcase"}, ("library", {"book_sharing_box"})),
     ({"amenity": "mobile_library"}, ("library", {"mobile"})),
     ({"shop": "books"}, ("bookstore", set())),
@@ -99,7 +98,7 @@ def test_empty_download_never_replaces_a_good_file():
         built()
 
 
-def test_files_manifest_and_report(tmp_path):
+def test_files_and_manifest(tmp_path):
     raw = {"osm3s": {"timestamp_osm_base": "2026-12-22T00:00:00Z"}, "elements": [
         node(1, amenity="library", name="图书馆"), node(2, shop="books")]}
     kept, removed, rejected = build.build_country(raw, ZONE, TODAY)
@@ -108,9 +107,6 @@ def test_files_manifest_and_report(tmp_path):
     manifest = json.loads((tmp_path / "manifest.json").read_text())
     assert list(manifest["regions"]) == ["MY", "SG"] and manifest["regions"]["MY"]["libraries"] == 1
     assert "图书馆" in gzip.decompress((tmp_path / manifest["regions"]["MY"]["file"]).read_bytes()).decode()
-    check = {"elements": [{"type": "count", "tags": {"total": "1"}} for _ in CHECK]}
-    report.write_report(tmp_path, "MY", raw, check, kept, removed, rejected)
-    assert "| **Libraries** | 1 |" in (tmp_path / "MY.md").read_text()
 
 
 def test_only_the_previous_version_is_kept(tmp_path):
@@ -132,34 +128,3 @@ def test_states_are_boxes_around_their_cities():
     perlis, fiji = cities.states(lines, ["MY.08\tPerlis\tPerlis\t1", "FJ.01\tNorthern\tNorthern\t2"]).splitlines()
     assert perlis.split("\t") == ["Perlis", "MY", "6.4400", "100.2000", "6.3400", "100.1000", "6.7400", "100.3600"]
     assert fiji.split("\t")[5::2] == ["179.4000", "-179.4000"]
-
-
-def test_fetch_retries_busy_server_and_partial_answers():
-    answers = [urllib.error.HTTPError("", 429, "", {"Retry-After": "99"}, None), TimeoutError(),
-               {"elements": [], "remark": "runtime error: timed out"}, {"elements": [1]}]
-    waits = []
-
-    def opener(request, timeout):
-        assert request.get_header("User-agent")
-        answer = answers.pop(0)
-        if isinstance(answer, Exception):
-            raise answer
-        return io.BytesIO(json.dumps(answer).encode())
-
-    assert collect.fetch("q", opener, waits.append) == {"elements": [1]}
-    assert waits == [99, 60, 120]
-
-
-def test_finished_countries_are_skipped_on_the_next_run(tmp_path):
-    asked = []
-
-    def fetcher(query):
-        asked.append(query)
-        if len(asked) == 3:
-            raise RuntimeError("stopped")
-        return {"elements": []}
-
-    with pytest.raises(RuntimeError):
-        collect.collect(["MY", "SG"], tmp_path, 20, fetcher, lambda s: None)
-    collect.collect(["MY", "SG"], tmp_path, 20, fetcher, lambda s: None)
-    assert len(asked) == 5

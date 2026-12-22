@@ -1,0 +1,37 @@
+name: Update the world
+on:
+  schedule:
+    - cron: "23 3 5 * *" # The 5th of every month.
+  workflow_dispatch:
+    inputs:
+      accept:
+        description: Accept countries that lost many places (only after you checked reports/world.md)
+        type: boolean
+        default: false
+permissions:
+  contents: write
+concurrency:
+  group: collect
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: pip install -r requirements.txt pytest
+      - run: python -m pytest -q
+      # Finished pieces are kept, so a second try carries on where the first one stopped.
+      - run: python -m kutub_data.planet || (sleep 300 && python -m kutub_data.planet)
+      - run: python -m kutub_data.world
+        env:
+          ACCEPT: ${{ inputs.accept }}
+      - name: Save the results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data reports
+          git diff --cached --quiet && exit 0
+          git commit -m "Monthly place data"
+          git pull --rebase && git push

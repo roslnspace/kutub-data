@@ -5,33 +5,6 @@ Rule: a subtype is set only when a tag says so, or when a library's own name sta
 """
 import re
 
-# Overpass filters. A shop can sell several things, e.g. shop=books;stationery.
-COLLECT = [
-    '["amenity"~"^(library|public_bookcase|mobile_library)$"]',
-    '["shop"~"(^|;) *(books|comics) *(;|$)"]',
-    '["shop"="second_hand"]["second_hand"~"(^|;) *books *(;|$)"]',
-]
-
-# Counted only, to see whether COLLECT misses anything worth adding.
-CHECK = {
-    "amenity=library": '["amenity"="library"]',
-    "amenity=public_bookcase": '["amenity"="public_bookcase"]',
-    "amenity=mobile_library": '["amenity"="mobile_library"]',
-    "shop=books": '["shop"="books"]',
-    "shop=books with other goods": '["shop"~"(^books *;|; *books)"]',
-    "shop=comics": '["shop"="comics"]',
-    "shop=second_hand + second_hand=books": '["shop"="second_hand"]["second_hand"~"books"]',
-    "shop=books + second_hand=yes/only": '["shop"="books"]["second_hand"~"^(yes|only)$"]',
-    "shop=books + books=*": '["shop"="books"]["books"]',
-    "shop=books + street_vendor=yes": '["shop"="books"]["street_vendor"="yes"]',
-    "library=*": '["library"]',
-    "NOT COLLECTED shop=stationery, name has book/buku": '["shop"="stationery"]["name"~"book|buku",i]',
-    "NOT COLLECTED shop=newsagent": '["shop"="newsagent"]',
-    "NOT COLLECTED amenity=marketplace, name has book/buku": '["amenity"="marketplace"]["name"~"book|buku",i]',
-    "NOT COLLECTED any other shop, name has bookstore/kedai buku":
-        '["shop"]["shop"!~"books|stationery|comics"]["name"~"book ?(shop|store)|kedai buku",i]',
-}
-
 LIBRARY_SUBTYPES = {
     "public": "public", "municipal": "public", "university": "university", "academic": "university",
     "college": "university", "national": "national", "community": "community", "village": "village",
@@ -40,10 +13,10 @@ LIBRARY_SUBTYPES = {
 
 # Used only when no tag gives the subtype.
 LIBRARY_NAMES = [(re.compile(rf"\b({words})\b", re.I), subtype) for words, subtype in [
-    ("perpustakaan awam|public library", "public"),
-    ("perpustakaan negara|national library", "national"),
-    ("perpustakaan universiti|university library", "university"),
-    ("perpustakaan komuniti|community library", "community"),
+    ("perpustakaan awam|public library|biblioteca (?:pública|municipal)|bibliothèque (?:publique|municipale)", "public"),
+    ("perpustakaan negara|national library|biblioteca nacional|bibliothèque nationale|nationalbibliothek", "national"),
+    ("perpustakaan universiti|university library|biblioteca universitaria|universitätsbibliothek", "university"),
+    ("perpustakaan komuniti|community library|biblioteca comunitária", "community"),
     ("perpustakaan desa|village library", "village"),
 ]]
 

@@ -2,7 +2,15 @@
 
 Place data for Kutub, an app for finding libraries and bookstores.
 
-**Status:** Malaysia test only.
+Libraries and bookstores of the world, one small file for each country. `reports/world.md` shows what is in them.
+**Israel is not listed**, by choice of the owner of Kutub.
+
+## Monthly update
+The **Update the world** action runs by itself on the 5th of every month. To run it now: **Actions**,
+**Update the world**, **Run workflow**. It takes about an hour.
+
+If a country suddenly loses 30% or more of its places, the older file stays and `reports/world.md` says so. That is
+usually a mistake in the map. If you checked it and it is right, run the action again and tick **Accept**.
 
 ## Licence
 Files in `data/` contain information from OpenStreetMap, © OpenStreetMap contributors, available under the
@@ -25,8 +33,9 @@ For "Still here" or "Closed or moved", paste the place ID instead. **Everything 
 
     pip install -r requirements.txt pytest
     python -m pytest
-    python -m kutub_data.collect MY     # downloads slowly; run again to continue after a stop
-    python -m kutub_data.build MY       # cleans, removes duplicates, writes data/v1 and reports/
+    python -m kutub_data.planet    # reads the official world file from Amazon Open Data; run again to continue
+    python -m kutub_data.world     # sorts by country, cleans, removes duplicates, writes data/v1 and reports/
 
 `kutub_data/tags.py` holds the list of OpenStreetMap tags. A missing detail is left out, never guessed.
-Names of OpenStreetMap editors are not kept.
+Names of OpenStreetMap editors are not kept. `kutub_data/borders.json.gz` holds simplified country borders from
+OpenStreetMap; renew it with `python -m kutub_data.planet --borders`.
