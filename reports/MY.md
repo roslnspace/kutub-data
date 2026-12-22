@@ -1,20 +1,20 @@
-# MY: 626 places
+# MY: 625 places
 
-OpenStreetMap data of 2026-12-22T05:21:26Z. © OpenStreetMap contributors, ODbL.
+OpenStreetMap data of 2026-12-22T06:03:22Z. © OpenStreetMap contributors, ODbL.
 
 | Step | Count |
 |---|---|
 | Downloaded | 640 |
-| Left out: not open to visitors | 6 |
+| Left out: not open to visitors | 7 |
 | Duplicates removed | 8 |
-| **Libraries** | 360 |
+| **Libraries** | 359 |
 | **Bookstores** | 266 |
 
 ## Details available
 
 | Field | Libraries | Bookstores |
 |---|---|---|
-| name | 326 (91%) | 261 (98%) |
+| name | 325 (91%) | 261 (98%) |
 | address | 78 (22%) | 68 (26%) |
 | hours | 43 (12%) | 31 (12%) |
 | phone | 19 (5%) | 26 (10%) |
@@ -23,9 +23,9 @@ OpenStreetMap data of 2026-12-22T05:21:26Z. © OpenStreetMap contributors, ODbL.
 | wifi | 13 (4%) | 8 (3%) |
 | operator | 64 (18%) | 0 (0%) |
 | floor | 6 (2%) | 28 (11%) |
-| updated | 360 (100%) | 266 (100%) |
+| updated | 359 (100%) | 266 (100%) |
 | confirmed | 4 (1%) | 7 (3%) |
-| timezone | 360 (100%) | 266 (100%) |
+| timezone | 359 (100%) | 266 (100%) |
 
 ## Subtypes (only where a tag says so)
 
@@ -38,7 +38,7 @@ OpenStreetMap data of 2026-12-22T05:21:26Z. © OpenStreetMap contributors, ODbL.
 | library | book_sharing_box | 4 |
 | library | community | 6 |
 | library | national | 1 |
-| library | not stated | 216 |
+| library | not stated | 215 |
 | library | public | 70 |
 | library | university | 1 |
 | library | village | 63 |
