@@ -6,8 +6,8 @@
   "regions": {
     "MY": {
       "file": "MY.jsonl.gz",
-      "sha256": "95ad69e056c3616fe18ede0cd42ef2322140b1e84abd5d43302dd5eb35ea36a8",
-      "bytes": 28552,
+      "sha256": "1f505e104a332cd3ecdfbcdd0ea80d6f7d08b5e72b5ef0d8e15e629b32307f1c",
+      "bytes": 28453,
       "libraries": 360,
       "bookstores": 266,
       "bounds": [
@@ -16,7 +16,7 @@
         6.879505,
         118.611134
       ],
-      "osmDate": "2026-12-22T05:09:17Z"
+      "osmDate": "2026-12-22T05:21:26Z"
     }
   }
 }
