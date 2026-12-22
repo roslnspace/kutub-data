@@ -152,13 +152,16 @@ def build_country(raw, timezone_at, today):
 
 
 def write_region(folder, country, places, osm_date):
+    """Each version gets its own file name, so a phone never mixes an old list with a new file."""
     lines = "".join(json.dumps(p, ensure_ascii=False, separators=(",", ":")) + "\n" for p in places)
     data = gzip.compress(lines.encode(), 9, mtime=0)  # mtime=0: same places, same file.
     folder.mkdir(parents=True, exist_ok=True)
-    (folder / f"{country}.jsonl.gz").write_bytes(data)
+    digest = hashlib.sha256(data).hexdigest()
+    name = f"{country}-{digest[:12]}.jsonl.gz"
+    (folder / name).write_bytes(data)
     return {
-        "file": f"{country}.jsonl.gz",
-        "sha256": hashlib.sha256(data).hexdigest(),
+        "file": name,
+        "sha256": digest,
         "bytes": len(data),
         "libraries": sum(p["type"] == "library" for p in places),
         "bookstores": sum(p["type"] == "bookstore" for p in places),
@@ -171,6 +174,12 @@ def write_region(folder, country, places, osm_date):
 def update_manifest(folder, regions, today):
     path = folder / "manifest.json"
     manifest = json.loads(path.read_text()) if path.exists() else {"regions": {}}
+    for country, region in regions.items():
+        # The version before this one stays for phones that still have yesterday's list.
+        keep = {region["file"], manifest["regions"].get(country, {}).get("file")}
+        for old in folder.glob(f"{country}[-.]*jsonl.gz"):
+            if old.name not in keep:
+                old.unlink()
     manifest["regions"].update(regions)
     manifest = {
         "format": FORMAT,

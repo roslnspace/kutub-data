@@ -6,7 +6,7 @@ import urllib.error
 
 import pytest
 
-from kutub_data import build, collect, report
+from kutub_data import build, cities, collect, report
 from kutub_data.tags import CHECK, classify, rejection
 
 TODAY = datetime.date(2026, 12, 22)
@@ -107,10 +107,31 @@ def test_files_manifest_and_report(tmp_path):
         build.update_manifest(tmp_path, {code: build.write_region(tmp_path, code, kept, "x")}, TODAY)
     manifest = json.loads((tmp_path / "manifest.json").read_text())
     assert list(manifest["regions"]) == ["MY", "SG"] and manifest["regions"]["MY"]["libraries"] == 1
-    assert "图书馆" in gzip.decompress((tmp_path / "MY.jsonl.gz").read_bytes()).decode()
+    assert "图书馆" in gzip.decompress((tmp_path / manifest["regions"]["MY"]["file"]).read_bytes()).decode()
     check = {"elements": [{"type": "count", "tags": {"total": "1"}} for _ in CHECK]}
     report.write_report(tmp_path, "MY", raw, check, kept, removed, rejected)
     assert "| **Libraries** | 1 |" in (tmp_path / "MY.md").read_text()
+
+
+def test_only_the_previous_version_is_kept(tmp_path):
+    files = []
+    for number in (1, 2, 3):
+        kept, _, _ = built(node(number, amenity="library"))
+        region = build.write_region(tmp_path, "MY", kept, "x")
+        build.update_manifest(tmp_path, {"MY": region}, TODAY)
+        files.append(region["file"])
+    assert {f.name for f in tmp_path.glob("*.gz")} == set(files[1:])
+
+
+def test_states_are_boxes_around_their_cities():
+    def city(lat, lon, country, admin, people):
+        return "\t".join(["1", "N", "N", "", str(lat), str(lon), "P", "PPL", country, "", admin, "", "", "", str(people)])
+
+    lines = [city(6.44, 100.2, "MY", "08", 60000), city(6.64, 100.26, "MY", "08", 13000),
+             city(-17, 179.5, "FJ", "01", 9), city(-17, -179.5, "FJ", "01", 5)]
+    perlis, fiji = cities.states(lines, ["MY.08\tPerlis\tPerlis\t1", "FJ.01\tNorthern\tNorthern\t2"]).splitlines()
+    assert perlis.split("\t") == ["Perlis", "MY", "6.4400", "100.2000", "6.3400", "100.1000", "6.7400", "100.3600"]
+    assert fiji.split("\t")[5::2] == ["179.4000", "-179.4000"]
 
 
 def test_fetch_retries_busy_server_and_partial_answers():
